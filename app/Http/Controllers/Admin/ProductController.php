@@ -34,8 +34,6 @@ class ProductController extends Controller
         $validated['slug'] = Str::slug($validated['name']).'-'.Str::lower(Str::random(5));
         $validated['is_active'] = $request->boolean('is_active');
 
-        // Laravel сохраняет загруженный файл автоматически в storage/app/public/products.
-        // Имя файла генерируется автоматически — администратору не нужно переименовывать его.
         $imagePath = $request->file('image')->store('products', 'public');
         if ($imagePath === false) {
             return back()->withInput()->withErrors(['image' => 'Не удалось сохранить изображение. Проверьте права на папку storage.']);
@@ -59,7 +57,6 @@ class ProductController extends Controller
         $validated['is_active'] = $request->boolean('is_active');
 
         if ($request->hasFile('image')) {
-            // Сначала сохраняем новое изображение. Старое удаляем только после успешной записи.
             $newImagePath = $request->file('image')->store('products', 'public');
             if ($newImagePath === false) {
                 return back()->withInput()->withErrors(['image' => 'Не удалось сохранить изображение. Проверьте права на папку storage.']);
@@ -88,7 +85,6 @@ class ProductController extends Controller
         return back()->with('success', 'Товар удалён из каталога.');
     }
 
-     
     private function formData(Product $product): array
     {
         return [
@@ -99,7 +95,6 @@ class ProductController extends Controller
         ];
     }
 
-     
     private function validateProduct(Request $request, ?Product $product = null): array
     {
         return $request->validate([
@@ -111,7 +106,6 @@ class ProductController extends Controller
             'description' => ['required', 'string', 'max:5000'],
             'price' => ['required', 'numeric', 'min:0', 'max:99999999.99'],
             'stock' => ['required', 'integer', 'min:0', 'max:100000'],
-            // При создании фото обязательно; при редактировании можно оставить старое.
             'image' => [$product ? 'nullable' : 'required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
         ]);
     }
