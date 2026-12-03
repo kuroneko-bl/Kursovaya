@@ -83,3 +83,15 @@
 #4 C:/Users/Liliya/Documents/Codex/2026-11-25/new-chat/outputs/GameShop/artisan(16): Illuminate/Foundation/Application->handleCommand(Object(Symfony/Component/Console/Input/ArgvInput))
 #5 {main}
 "} 
+[2026-12-03 13:33:40] local.ERROR: Namespace declaration statement has to be the very first statement or after any declare call in the script {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Namespace declaration statement has to be the very first statement or after any declare call in the script at C:/laragon/www/GameShop/app/Http/Controllers/CatalogController.php:4)
+[stacktrace]
+#0 {main}
+"} 
+[2026-12-03 13:34:02] local.ERROR: Namespace declaration statement has to be the very first statement or after any declare call in the script {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Namespace declaration statement has to be the very first statement or after any declare call in the script at C:/laragon/www/GameShop/app/Http/Controllers/CatalogController.php:4)
+[stacktrace]
+#0 {main}
+"} 
+[2026-12-03 13:35:41] local.ERROR: Namespace declaration statement has to be the very first statement or after any declare call in the script {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Namespace declaration statement has to be the very first statement or after any declare call in the script at C:/laragon/www/GameShop/app/Http/Controllers/CartController.php:4)
+[stacktrace]
+#0 {main}
+"} 

@@ -22,27 +22,40 @@ class CartController extends Controller
 
     public function add(Request $request, Product $product): RedirectResponse
     {
-        abort_unless($product->is_active, 404);
+        if ($request->user()->is_admin) {
+            return redirect()->route('catalog.index')
+                ->withErrors(['cart' => 'Администратор не может оформлять заказы. Войдите как обычный пользователь.']);
+        }
 
-        $validated = $request->validate(['quantity' => ['sometimes', 'integer', 'min:1', 'max:99']]);
+        abort_unless($product->is_active && $product->stock > 0, 404);
+
+        $validated = $request->validate([
+            'quantity' => ['sometimes', 'integer', 'min:1', 'max:99'],
+        ]);
+
         $quantity = (int) ($validated['quantity'] ?? 1);
         $cart = $request->session()->get('cart', []);
         $newQuantity = (int) ($cart[$product->id] ?? 0) + $quantity;
 
         if ($newQuantity > $product->stock) {
-            return back()->withErrors(['cart' => 'В наличии только '.$product->stock.' шт. этого товара.']);
+            return back()->withErrors([
+                'cart' => 'В наличии только '.$product->stock.' шт. этого товара.',
+            ]);
         }
 
         $cart[$product->id] = $newQuantity;
         $request->session()->put('cart', $cart);
 
-        return redirect()->route('cart.index')->with('success', 'Товар добавлен в корзину.');
+        return redirect()->route('cart.index')
+            ->with('success', 'Товар добавлен в корзину.');
     }
 
     public function remove(Request $request, Product $product): RedirectResponse
     {
         $cart = $request->session()->get('cart', []);
+
         unset($cart[$product->id]);
+
         $request->session()->put('cart', $cart);
 
         return back()->with('success', 'Товар удалён из корзины.');
@@ -50,10 +63,16 @@ class CartController extends Controller
 
     public function checkout(Request $request): View|RedirectResponse
     {
+        if ($request->user()->is_admin) {
+            return redirect()->route('catalog.index')
+                ->withErrors(['cart' => 'Администратор не может оформлять заказы.']);
+        }
+
         $cartData = $this->cartViewData($request);
 
         if ($cartData['items'] === []) {
-            return redirect()->route('cart.index')->withErrors(['cart' => 'Добавьте товары перед оформлением заказа.']);
+            return redirect()->route('cart.index')
+                ->withErrors(['cart' => 'Добавьте товары перед оформлением заказа.']);
         }
 
         return view('cart.checkout', $cartData);
@@ -61,6 +80,11 @@ class CartController extends Controller
 
     public function placeOrder(Request $request): RedirectResponse
     {
+        if ($request->user()->is_admin) {
+            return redirect()->route('catalog.index')
+                ->withErrors(['cart' => 'Администратор не может оформлять заказы.']);
+        }
+
         $validated = $request->validate([
             'delivery_method' => ['required', 'in:pickup,delivery'],
             'delivery_address' => ['required_if:delivery_method,delivery', 'nullable', 'string', 'max:255'],
@@ -71,8 +95,10 @@ class CartController extends Controller
         ]);
 
         $cart = $request->session()->get('cart', []);
+
         if ($cart === []) {
-            return redirect()->route('cart.index')->withErrors(['cart' => 'Корзина пуста.']);
+            return redirect()->route('cart.index')
+                ->withErrors(['cart' => 'Корзина пуста.']);
         }
 
         try {
@@ -99,11 +125,14 @@ class CartController extends Controller
 
                     $lineTotal = round((float) $product->price * $quantity, 2);
                     $total += $lineTotal;
+
                     $lines[] = [$product, $quantity, $lineTotal];
                 }
 
                 if ($lines === []) {
-                    throw ValidationException::withMessages(['cart' => 'Корзина пуста.']);
+                    throw ValidationException::withMessages([
+                        'cart' => 'Корзина пуста.',
+                    ]);
                 }
 
                 $order = Order::query()->create([
@@ -126,6 +155,7 @@ class CartController extends Controller
                         'quantity' => $quantity,
                         'line_total' => $lineTotal,
                     ]);
+
                     $product->decrement('stock', $quantity);
                 }
 
@@ -134,23 +164,27 @@ class CartController extends Controller
         } catch (QueryException $exception) {
             report($exception);
 
-            return back()->withErrors(['cart' => 'Не удалось сохранить заказ. Повторите попытку.']);
+            return back()->withErrors([
+                'cart' => 'Не удалось сохранить заказ. Повторите попытку.',
+            ]);
         }
 
         $request->session()->forget('cart');
 
-        return redirect()->route('orders.index')->with('success', 'Заказ '.$order->number.' оформлен.');
+        return redirect()->route('orders.index')
+            ->with('success', 'Заказ '.$order->number.' оформлен.');
     }
 
-     
     private function cartViewData(Request $request): array
     {
         $cart = $request->session()->get('cart', []);
+
         $products = Product::query()
             ->whereIn('id', array_keys($cart))
             ->where('is_active', true)
             ->get()
             ->keyBy('id');
+
         $items = [];
         $total = 0.0;
 
@@ -163,10 +197,19 @@ class CartController extends Controller
             }
 
             $lineTotal = round((float) $product->price * $quantity, 2);
-            $items[] = ['product' => $product, 'quantity' => $quantity, 'lineTotal' => $lineTotal];
+
+            $items[] = [
+                'product' => $product,
+                'quantity' => $quantity,
+                'lineTotal' => $lineTotal,
+            ];
+
             $total += $lineTotal;
         }
 
-        return ['items' => $items, 'total' => round($total, 2)];
+        return [
+            'items' => $items,
+            'total' => round($total, 2),
+        ];
     }
 }

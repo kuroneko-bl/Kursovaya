@@ -19,7 +19,6 @@
             </div>
             <label class="field-label">Комментарий к заказу<textarea name="comment" rows="3" placeholder="Например, удобное время для доставки">{{ old('comment') }}</textarea></label>
             <button class="button" type="submit">Подтвердить заказ · {{ number_format($total, 0, ',', ' ') }} ₽</button>
-            <p class="help-text">Онлайн-списание средств не выполняется. Оплата производится при получении.</p>
         </form>
         <aside class="surface cart-summary"><h2>Состав заказа</h2>@foreach($items as $item)<div class="summary-row"><span>{{ $item['product']->name }} × {{ $item['quantity'] }}</span><strong>{{ number_format($item['lineTotal'], 0, ',', ' ') }} ₽</strong></div>@endforeach<div class="summary-row summary-total"><span>Итого</span><strong>{{ number_format($total, 0, ',', ' ') }} ₽</strong></div></aside>
     </div>

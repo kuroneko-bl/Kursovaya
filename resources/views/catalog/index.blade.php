@@ -24,7 +24,6 @@
                 @include('catalog._product-card', ['product' => $product])
             @endforeach
         </div>
-        <div class="pagination-wrap">{{ $products->links() }}</div>
     @endif
 </section>
 @endsection

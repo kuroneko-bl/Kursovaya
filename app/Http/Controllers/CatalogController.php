@@ -19,22 +19,30 @@ class CatalogController extends Controller
         $products = Product::query()
             ->with('category')
             ->where('is_active', true)
-            ->when($filters['category_id'] ?? null, fn (Builder $query, int $id) => $query->where('category_id', $id))
+            ->where('stock', '>', 0)
+            ->when(
+                $filters['category_id'] ?? null,
+                fn (Builder $query, int $id) => $query->where('category_id', $id)
+            )
             ->orderBy('name')
-            ->paginate(12)
-            ->withQueryString();
+            ->get();
 
         return view('catalog.index', [
             'products' => $products,
-            'categories' => Category::query()->orderBy('sort_order')->orderBy('name')->get(),
+            'categories' => Category::query()
+                ->orderBy('sort_order')
+                ->orderBy('name')
+                ->get(),
             'filters' => $filters,
         ]);
     }
 
     public function show(Product $product): View
     {
-        abort_unless($product->is_active, 404);
+        abort_unless($product->is_active && $product->stock > 0, 404);
 
-        return view('catalog.show', ['product' => $product->load('category')]);
+        return view('catalog.show', [
+            'product' => $product->load('category'),
+        ]);
     }
 }

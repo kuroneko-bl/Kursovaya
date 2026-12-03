@@ -3,5 +3,77 @@
 @section('title', 'Товары — панель GameShop')
 
 @section('content')
-<section class="wrap page-wrap"><div class="page-title"><h1>Товары</h1><a class="button" href="{{ route('admin.products.create') }}">Добавить товар</a></div><div class="surface table-scroll"><table class="data-table"><thead><tr><th>Товар</th><th>Категория</th><th>Цена</th><th>Остаток</th><th>В каталоге</th><th></th></tr></thead><tbody>@forelse($products as $product)<tr><td><strong>{{ $product->name }}</strong><div class="help-text">{{ $product->sku }}</div></td><td>{{ $product->category->name }}</td><td>{{ number_format((float)$product->price, 0, ',', ' ') }} ₽</td><td>{{ $product->stock }}</td><td>{{ $product->is_active ? 'Да' : 'Скрыт' }}</td><td class="table-actions"><a class="text-link" href="{{ route('admin.products.edit', $product) }}">Изменить</a><form class="inline-form" action="{{ route('admin.products.destroy', $product) }}" method="POST">@csrf @method('DELETE')<button class="remove-button" type="submit">Удалить</button></form></td></tr>@empty<tr><td colspan="6">Товаров нет.</td></tr>@endforelse</tbody></table></div><div class="pagination-wrap">{{ $products->links() }}</div></section>
+<section class="wrap page-wrap">
+    <div class="page-title">
+        <div>
+            <span class="eyebrow">ПАНЕЛЬ УПРАВЛЕНИЯ</span>
+            <h1>Товары</h1>
+            <p class="help-text">Управление ассортиментом магазина</p>
+        </div>
+        <a class="button" href="{{ route('admin.products.create') }}">＋ Добавить товар</a>
+    </div>
+
+    <nav class="admin-nav" aria-label="Разделы панели администратора">
+        <a href="{{ route('admin.products.index') }}" aria-current="page">Товары</a>
+        <a href="{{ route('admin.orders.index') }}">Заказы</a>
+    </nav>
+
+    <div class="surface admin-products-surface">
+        <div class="admin-products-heading">
+            <div><strong>Ассортимент</strong><span>{{ $products->total() }} товаров</span></div>
+        </div>
+        <div class="table-scroll">
+            <table class="data-table admin-products-table">
+                <thead>
+                    <tr>
+                        <th class="product-column">Товар</th>
+                        <th>Категория</th>
+                        <th>Цена</th>
+                        <th>Остаток</th>
+                        <th>В каталоге</th>
+                        <th class="actions-column">Действия</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse($products as $product)
+                        <tr>
+                            <td class="admin-product-cell">
+                                <div class="admin-product-identity">
+                                    <div class="admin-product-thumb">
+                                        @if($product->image_path)
+                                            <img src="{{ asset('storage/'.$product->image_path) }}" alt="" loading="lazy">
+                                        @else
+                                            <span>Нет фото</span>
+                                        @endif
+                                    </div>
+                                    <div class="admin-product-name">
+                                        <strong>{{ $product->name }}</strong>
+                                        <span>{{ $product->sku }}</span>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>{{ $product->category->name }}</td>
+                            <td class="price-cell">{{ number_format((float) $product->price, 0, ',', ' ') }} ₽</td>
+                            <td><span class="stock-chip {{ $product->stock > 0 ? 'stock-available' : 'stock-empty' }}">{{ $product->stock }} шт.</span></td>
+                            <td><span class="visibility-chip {{ $product->is_active ? 'is-visible' : 'is-hidden' }}">{{ $product->is_active ? 'Опубликован' : 'Скрыт' }}</span></td>
+                            <td>
+                                <div class="admin-product-actions">
+                                    <a class="small-button" href="{{ route('admin.products.edit', $product) }}">Изменить</a>
+                                    <form action="{{ route('admin.products.destroy', $product) }}" method="POST" onsubmit="return confirm('Удалить товар «{{ addslashes($product->name) }}»?')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button class="remove-button" type="submit">Удалить</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr><td colspan="6" class="empty-table-cell">Товаров пока нет. Добавьте первый товар.</td></tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="pagination-wrap">{{ $products->links() }}</div>
+</section>
 @endsection

@@ -14,7 +14,13 @@
         <label class="field-label">Платформа<select name="platform_id"><option value="">Не указана</option>@foreach($platforms as $platform)<option value="{{ $platform->id }}" @selected((string)old('platform_id', $product->platform_id) === (string)$platform->id)>{{ $platform->name }}</option>@endforeach</select></label>
         <label class="field-label">Остаток<input type="number" name="stock" min="0" value="{{ old('stock', $product->stock ?? 0) }}" required></label>
         <label class="field-label form-span">Описание<textarea name="description" rows="4" required>{{ old('description', $product->description) }}</textarea></label>
-        <label class="field-label form-span">Изображение <span class="help-text">JPG, PNG или WebP, до 4 МБ</span><input type="file" name="image" accept="image/*"><img data-image-preview class="current-image" src="{{ $product->image_path ? asset('storage/'.$product->image_path) : '' }}" @if(!$product->image_path)hidden @endif alt="Предпросмотр изображения"></label>
+        <label class="field-label form-span">
+            Изображение товара
+            <span class="help-text">Выберите файл с компьютера. Он автоматически загрузится в хранилище магазина; переименовывать его или вручную создавать папки не нужно. JPG, PNG или WebP, до 4 МБ.</span>
+            <input type="file" name="image" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" @required(!$product->exists)>
+            @error('image')<span class="help-text" role="alert">{{ $message }}</span>@enderror
+            <img data-image-preview class="current-image" src="{{ $product->image_path ? asset('storage/'.$product->image_path) : '' }}" @if(!$product->image_path)hidden @endif alt="Предпросмотр изображения">
+        </label>
         <label class="radio-line"><input type="checkbox" name="is_active" value="1" @checked(old('is_active', $product->exists ? $product->is_active : true))> Показывать в каталоге</label>
     </div>
     <button class="button" type="submit">{{ $product->exists ? 'Сохранить изменения' : 'Добавить товар' }}</button>

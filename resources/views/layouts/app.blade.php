@@ -13,14 +13,22 @@
         <div class="header-main wrap simple-header">
             <a class="brand-mark" href="{{ route('catalog.index') }}">GameShop</a>
             <nav class="header-actions" aria-label="Главная навигация">
-                @auth
-                    <a href="{{ route('catalog.index') }}">Каталог</a>
-                    <a href="{{ route('cart.index') }}">Корзина</a>
-                    <a href="{{ route('orders.index') }}">Мои заказы</a>
-                    @if(auth()->user()->is_admin)
-                        <a href="{{ route('admin.products.index') }}">Товары</a>
-                    @endif
-                    <form action="{{ route('logout') }}" method="POST">@csrf<button class="link-button" type="submit">Выйти</button></form>
+               
+@auth
+    <a href="{{ route('catalog.index') }}">Каталог</a>
+
+    @if(auth()->user()->is_admin)
+        <a href="{{ route('admin.products.index') }}">Товары</a>
+        <a href="{{ route('admin.orders.index') }}">Заказы</a>
+    @else
+        <a href="{{ route('cart.index') }}">Корзина</a>
+        <a href="{{ route('orders.index') }}">Мои заказы</a>
+    @endif
+
+    <form action="{{ route('logout') }}" method="POST">
+        @csrf
+        <button class="link-button" type="submit">Выйти</button>
+    </form>
                 @else
                     <a href="{{ route('catalog.index') }}">Каталог</a>
                     <a href="{{ route('login') }}">Войти</a>
