@@ -1,0 +1,7 @@
+@extends('layouts.app')
+
+@section('title', 'Отзывы — GameShop')
+
+@section('content')
+<section class="wrap page-wrap"><div class="page-title"><div><span class="eyebrow">ПАНЕЛЬ УПРАВЛЕНИЯ</span><h1>Отзывы</h1></div><a class="text-link" href="{{ route('admin.dashboard') }}">← Обзор</a></div><nav class="admin-nav"><a href="{{ route('admin.products.index') }}">Товары</a><a href="{{ route('admin.references.index') }}">Справочники</a><a href="{{ route('admin.users.index') }}">Пользователи</a></nav><div class="surface">@forelse($reviews as $review)<article class="review-admin-card"><div><h3>{{ $review->product->name }} · {{ $review->user->first_name }} {{ $review->user->last_name }}</h3><span class="stars">{{ str_repeat('★', $review->rating) }}{{ str_repeat('☆', 5 - $review->rating) }}</span><p>{{ $review->body }}</p><span class="help-text">{{ $review->created_at->format('d.m.Y H:i') }} · {{ $review->is_published ? 'Опубликован' : 'Ожидает проверки' }}</span></div><div class="table-actions"><form action="{{ route('admin.reviews.update', $review) }}" method="POST">@csrf @method('PATCH')<button class="small-button" type="submit">{{ $review->is_published ? 'Скрыть' : 'Опубликовать' }}</button></form><form action="{{ route('admin.reviews.destroy', $review) }}" method="POST">@csrf @method('DELETE')<button class="remove-button" type="submit">Удалить</button></form></div></article>@empty<p>Новых отзывов пока нет.</p>@endforelse</div><div class="pagination-wrap">{{ $reviews->links() }}</div></section>
+@endsection

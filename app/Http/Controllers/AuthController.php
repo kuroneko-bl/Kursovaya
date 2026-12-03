@@ -3,86 +3,73 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\View\View;
 
 class AuthController extends Controller
 {
-    public function showRegisterForm()
+    public function showRegisterForm(): View
     {
-        return view ('auth.register');
+        return view('auth.register');
     }
-    public function register (Request $request)
+
+    public function register(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'login' => ['required' , 'string' , 'min:6' , 'regex:/^[a-zA-Z0-9]+$/' , 'unique:users'],
-            'password' => ['required' , 'string' , 'min:8'],
-            'last_name'=> ['required' , 'string' , 'regex:/^[А-Яа-яЁё\s\-]+$/u'],
-            'first_name'=> ['required' , 'string' , 'regex:/^[А-Яа-яЁё\s\-]+$/u'],
-            'middle_name'=> ['required' , 'string' , 'regex:/^[А-Яа-яЁё\s\-]+$/u'],
-
-            'phone'=> ['required' , 'string' , 'regex:/^8\(\d{3}\)\d{3}-\d{2}-\d{2}$/'],
-
-             'email'=> ['required' , 'email' , 'unique:users'],
+            'login' => ['required', 'string', 'min:6', 'max:40', 'alpha_num:ascii', 'unique:users,login'],
+            'first_name' => ['required', 'string', 'max:100'],
+            'last_name' => ['required', 'string', 'max:100'],
+            'middle_name' => ['nullable', 'string', 'max:100'],
+            'phone' => ['required', 'string', 'max:30'],
+            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
+            'password' => ['required', 'string', 'min:8'],
         ], [
-            'login.regex' => 'Логин может содержать только латинские буквы и цифры',
-             'login.min' => 'Логин не меньше 6 символов',
-              'login.unique' => 'Пользователь с таким логином уже есть',
-               'password.min' => 'Пароль не меньше 8 символов',
-                'last_name.regex' => 'Только кириллица',
-                 'first_name.regex' => 'Только кириллица',
-                  'middle_name.regex' => 'Только кириллица',
-                   'phone.regex' => 'Формат 8(ХХХ)ХХХ-ХХ-ХХ',
-                    'email.email' => 'Введите нормальный email',
-                     'email.unique' => 'Занятый почта',
+            'login.min' => 'Логин должен содержать не менее 6 символов.',
+            'login.alpha_num' => 'В логине допустимы только латинские буквы и цифры.',
+            'login.unique' => 'Такой логин уже занят.',
+            'email.unique' => 'Этот адрес электронной почты уже зарегистрирован.',
+            'password.min' => 'Пароль должен содержать не менее 8 символов.',
         ]);
 
-        User::create([
-            'login' => $validated['login'],
-            'last_name' =>$validated['last_name'],
-            'first_name' =>$validated['first_name'],
-            'middle_name' =>$validated['middle_name'],
-            'email' =>$validated['email'],
-            'phone' =>$validated['phone'],
-            'password' => Hash::make ($validated['password']),
+        $user = User::create($validated + ['is_admin' => false, 'is_blocked' => false]);
+        Auth::login($user);
+        $request->session()->regenerate();
 
-        ]);
-        return redirect()->route('register')->with('success' , 'Вы зарегистрированы');
+        return redirect()->route('catalog.index')->with('success', 'Аккаунт создан. Добро пожаловать!');
     }
-    public function showLoginForm()
+
+    public function showLoginForm(): View
     {
         return view('auth.login');
     }
-     public function login(Request $request)
+
+    public function login(Request $request): RedirectResponse
     {
-        // ИСПРАВЛЕНО: -> вместо =>
         $credentials = $request->validate([
             'login' => ['required', 'string'],
             'password' => ['required', 'string'],
         ], [
-            'login.required' => 'Введите логин',
-            'password.required' => 'Введите пароль',
+            'login.required' => 'Введите логин.',
+            'password.required' => 'Введите пароль.',
         ]);
 
-        if (Auth::attempt($credentials)) {
-            // ИСПРАВЛЕНО: $ вместо #
+        if (Auth::attempt($credentials + ['is_blocked' => false])) {
             $request->session()->regenerate();
-            return redirect()->route('dashboard')->with('success', 'Вы вошли');
+
+            return redirect()->intended(route('catalog.index'));
         }
 
-        return back()->withErrors([
-            'login' => 'Неверный логин или пароль',
-        ])->onlyInput('login');
+        return back()->withErrors(['login' => 'Проверьте логин и пароль.'])->onlyInput('login');
     }
-    public function logout(Request $request)
+
+    public function logout(Request $request): RedirectResponse
     {
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect('/');
+        return redirect()->route('catalog.index');
     }
 }
-
-

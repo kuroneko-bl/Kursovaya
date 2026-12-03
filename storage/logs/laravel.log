@@ -74,3 +74,12 @@
 #38 /home/st6/example-app/artisan(16): Illuminate\\Foundation\\Application->handleCommand()
 #39 {main}
 "} 
+[2026-11-25 14:13:42] local.ERROR: Command "pint" is not defined. {"exception":"[object] (Symfony\\Component\\Console\\Exception\\CommandNotFoundException(code: 0): Command \"pint\" is not defined. at C:/Users/Liliya/Documents/Codex/2026-11-25/new-chat/outputs/GameShop/vendor/symfony/console/Application.php:760)
+[stacktrace]
+#0 C:/Users/Liliya/Documents/Codex/2026-11-25/new-chat/outputs/GameShop/vendor/symfony/console/Application.php(299): Symfony/Component/Console/Application->find('pint')
+#1 C:/Users/Liliya/Documents/Codex/2026-11-25/new-chat/outputs/GameShop/vendor/symfony/console/Application.php(196): Symfony/Component/Console/Application->doRun(Object(Symfony/Component/Console/Input/ArgvInput), Object(Symfony/Component/Console/Output/ConsoleOutput))
+#2 C:/Users/Liliya/Documents/Codex/2026-11-25/new-chat/outputs/GameShop/vendor/laravel/framework/src/Illuminate/Foundation/Console/Kernel.php(205): Symfony/Component/Console/Application->run(Object(Symfony/Component/Console/Input/ArgvInput), Object(Symfony/Component/Console/Output/ConsoleOutput))
+#3 C:/Users/Liliya/Documents/Codex/2026-11-25/new-chat/outputs/GameShop/vendor/laravel/framework/src/Illuminate/Foundation/Application.php(1243): Illuminate/Foundation/Console/Kernel->handle(Object(Symfony/Component/Console/Input/ArgvInput), Object(Symfony/Component/Console/Output/ConsoleOutput))
+#4 C:/Users/Liliya/Documents/Codex/2026-11-25/new-chat/outputs/GameShop/artisan(16): Illuminate/Foundation/Application->handleCommand(Object(Symfony/Component/Console/Input/ArgvInput))
+#5 {main}
+"} 
